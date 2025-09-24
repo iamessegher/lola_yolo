@@ -67,15 +67,4 @@ python quant_val.py \
 
 ## 👨‍💻 Authors
 
-- [Ismail AMESSEGHER](https://github.com/iamessegher),[Arthur Gaudard]
-- [Kojo Nyamekye Anyinam-Boateng]
-- [Hugo Le Blevec](https://github.com/hleblevec)
-- [Lionel Génevé]
-- [Florian Pouthier]
-- [Mathieu Léonardon]
-- [Hajer Fradi]
-- [Lucia Bergantin]
-- [Panagiotis Papadakis]
-- [Isabelle Fantoni]
-- [Jean-Philippe Diguet]
-- [Matthieu Arzel]
+- [Ismail AMESSEGHER](https://github.com/iamessegher),Arthur Gaudard,Kojo Nyamekye Anyinam-Boateng,[Hugo Le Blevec](https://github.com/hleblevec), Lionel Génevé, Florian Pouthier, Mathieu Léonardon, Hajer Fradi, Lucia Bergantin, Panagiotis Papadakis, Isabelle Fantoni, Jean-Philippe Diguet, Matthieu Arzel
