@@ -67,8 +67,7 @@ python quant_val.py \
 
 ## 👨‍💻 Authors
 
-- [Ismail AMESSEGHER](https://github.com/iamessegher)
-- [Arthur Gaudard]
+- [Ismail AMESSEGHER](https://github.com/iamessegher),[Arthur Gaudard]
 - [Kojo Nyamekye Anyinam-Boateng]
 - [Hugo Le Blevec](https://github.com/hleblevec)
 - [Lionel Génevé]
