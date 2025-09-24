@@ -1,0 +1,9 @@
+# ### DSEC MOD Event ###
+
+train: /PATH/TO/DATASET/DSEC_MOD/train.txt  # 118287 images
+val:  /PATH/TO/DATASET/DSEC_MOD/val.txt  # 5000 images
+
+# ### DSEC MOD ###
+
+nc: 1
+names: [ 'object' ]

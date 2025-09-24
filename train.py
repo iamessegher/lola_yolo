@@ -164,18 +164,32 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
     check_suffix(weights, ".pt")  # check weights
     pretrained = weights.endswith(".pt")
     if pretrained:
+        # with torch_distributed_zero_first(LOCAL_RANK):
+        #     weights = attempt_download(weights)  # download if not found locally
+        # ckpt = torch.load(weights, map_location="cpu")  # load checkpoint to CPU to avoid CUDA memory leak
+        # model = Model(cfg or ckpt["model"].yaml, ch=3, nc=nc, anchors=hyp.get("anchors")).to(device)  # create
+        # exclude = ["anchor"] if (cfg or hyp.get("anchors")) and not resume else []  # exclude keys
+        # csd = ckpt["model"].float().state_dict()  # checkpoint state_dict as FP32
+        # csd = intersect_dicts(csd, model.state_dict(), exclude=exclude)  # intersect
+        # model.load_state_dict(csd, strict=False)  # load
+        # LOGGER.info(f"Transferred {len(csd)}/{len(model.state_dict())} items from {weights}")  # report
         with torch_distributed_zero_first(LOCAL_RANK):
-            weights = attempt_download(weights)  # download if not found locally
-        ckpt = torch.load(weights, map_location="cpu")  # load checkpoint to CPU to avoid CUDA memory leak
-        model = Model(cfg or ckpt["model"].yaml, ch=3, nc=nc, anchors=hyp.get("anchors")).to(device)  # create
-        exclude = ["anchor"] if (cfg or hyp.get("anchors")) and not resume else []  # exclude keys
-        csd = ckpt["model"].float().state_dict()  # checkpoint state_dict as FP32
-        csd = intersect_dicts(csd, model.state_dict(), exclude=exclude)  # intersect
-        model.load_state_dict(csd, strict=False)  # load
-        LOGGER.info(f"Transferred {len(csd)}/{len(model.state_dict())} items from {weights}")  # report
+            weights = attempt_download(weights)  # Télécharge les poids si non trouvés localement
+        ckpt = torch.load(weights, map_location="cpu")
+        model = Model(cfg or ckpt["model"].yaml, ch=3, nc=nc, anchors=hyp.get("anchors")).to(device)
+        exclude = ["anchor"] if (cfg or hyp.get("anchors")) and not resume else []
+        if "model_state_dict" in ckpt:
+            model_state_dict = ckpt["model_state_dict"]  # Convertit en FP32 si nécessaire
+        else:
+            raise KeyError("'model_state_dict' not found in checkpoint. Check the checkpoint structure.")
+        model_state_dict = intersect_dicts(model_state_dict, model.state_dict(), exclude=exclude)
+        model.load_state_dict(model_state_dict, strict=False)
+        LOGGER.info(f"Transferred {len(model_state_dict)}/{len(model.state_dict())} items from {weights}")
     else:
         model = Model(cfg, ch=3, nc=nc, anchors=hyp.get("anchors")).to(device)  # create
-    amp = check_amp(model)  # check AMP
+    # amp = check_amp(model)  # check AMP
+    amp = False  # check AMP
+
 
     # Freeze
     freeze = [f"model.{x}." for x in (freeze if len(freeze) > 1 else range(freeze[0]))]  # layers to freeze
@@ -203,7 +217,7 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
 
     # Scheduler
     if opt.cos_lr:
-        lf = one_cycle(1, hyp["lrf"], epochs)  # cosine 1->hyp['lrf']
+        lf = one_cycle(1, hyp["lrf"], epochs)  # cosine 1->hyp['lrf'] ### A voir 
     else:
         lf = lambda x: (1 - x / epochs) * (1.0 - hyp["lrf"]) + hyp["lrf"]  # linear
     scheduler = lr_scheduler.LambdaLR(optimizer, lr_lambda=lf)  # plot_lr_scheduler(optimizer, scheduler, epochs)
@@ -216,7 +230,7 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
     if pretrained:
         if resume:
             best_fitness, start_epoch, epochs = smart_resume(ckpt, optimizer, ema, weights, epochs, resume)
-        del ckpt, csd
+        del ckpt, model_state_dict
 
     # DP mode
     if cuda and RANK == -1 and torch.cuda.device_count() > 1:
@@ -315,6 +329,8 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
     for epoch in range(start_epoch, epochs):  # epoch ------------------------------------------------------------------
         callbacks.run("on_train_epoch_start")
         model.train()
+        lr = optimizer.param_groups[0]['lr']
+        print(f'Epoch {epoch + 1}, Learning Rate: {lr}')
 
         # Update image weights (optional, single-GPU only)
         if opt.image_weights:
@@ -426,24 +442,37 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
             log_vals = list(mloss) + list(results) + lr
             callbacks.run("on_fit_epoch_end", log_vals, epoch, best_fitness, fi)
 
-            # Save model
+            # # Save model
+            # if (not nosave) or (final_epoch and not evolve):  # if save
+            #     ckpt = {
+            #         "epoch": epoch,
+            #         "best_fitness": best_fitness,
+            #         "model": deepcopy(de_parallel(model)).half(),
+            #         "ema": deepcopy(ema.ema).half(),
+            #         "updates": ema.updates,
+            #         "optimizer": optimizer.state_dict(),
+            #         "opt": vars(opt),
+            #         "git": GIT_INFO,  # {remote, branch, commit} if a git repo
+            #         "date": datetime.now().isoformat(),
+            #     }
+            
             if (not nosave) or (final_epoch and not evolve):  # if save
                 ckpt = {
                     "epoch": epoch,
                     "best_fitness": best_fitness,
-                    "model": deepcopy(de_parallel(model)).half(),
-                    "ema": deepcopy(ema.ema).half(),
+                    # 'training_results': results_file.read_text(),
+                    "model_state_dict": deepcopy(model).state_dict(),
+                    "ema_state_dict": deepcopy(ema.ema).state_dict(),
                     "updates": ema.updates,
-                    "optimizer": optimizer.state_dict(),
-                    "opt": vars(opt),
-                    "git": GIT_INFO,  # {remote, branch, commit} if a git repo
-                    "date": datetime.now().isoformat(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    # 'wandb_id': wandb_logger.wandb_run.id if wandb_logger.wandb else None
                 }
-
+            
                 # Save last, best and delete
                 torch.save(ckpt, last)
                 if best_fitness == fi:
                     torch.save(ckpt, best)
+                    print("best saved saved")
                 if opt.save_period > 0 and epoch % opt.save_period == 0:
                     torch.save(ckpt, w / f"epoch{epoch}.pt")
                 del ckpt
@@ -464,14 +493,14 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
         LOGGER.info(f"\n{epoch - start_epoch + 1} epochs completed in {(time.time() - t0) / 3600:.3f} hours.")
         for f in last, best:
             if f.exists():
-                strip_optimizer(f)  # strip optimizers
+                # strip_optimizer(f)  # strip optimizers
                 if f is best:
-                    LOGGER.info(f"\nValidating {f}...")
+                    LOGGER.info(f"\nValidjating {f}...")
                     results, _, _ = validate.run(
                         data_dict,
                         batch_size=batch_size // WORLD_SIZE * 2,
                         imgsz=imgsz,
-                        model=attempt_load(f, device).half(),
+                        model=attempt_load(cfg,w,hyp,f, device),
                         iou_thres=0.65 if is_coco else 0.60,  # best pycocotools at iou 0.65
                         single_cls=single_cls,
                         dataloader=val_loader,
@@ -600,7 +629,7 @@ def main(opt, callbacks=Callbacks()):
             "lrf": (1, 0.01, 1.0),  # final OneCycleLR learning rate (lr0 * lrf)
             "momentum": (0.3, 0.6, 0.98),  # SGD momentum/Adam beta1
             "weight_decay": (1, 0.0, 0.001),  # optimizer weight decay
-            "warmup_epochs": (1, 0.0, 5.0),  # warmup epochs (fractions ok)
+            "warmup_epochs": (1, 0.0, 10.0),  # warmup epochs (fractions ok)
             "warmup_momentum": (1, 0.0, 0.95),  # warmup initial momentum
             "warmup_bias_lr": (1, 0.0, 0.2),  # warmup initial bias lr
             "box": (1, 0.02, 0.2),  # box loss gain

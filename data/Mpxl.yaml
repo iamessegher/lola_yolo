@@ -1,0 +1,15 @@
+### Megapixel ###
+
+train: /PATH/TO/DATASET/Megapixel/train.txt
+val: /PATH/TO/DATASET/Megapixel/val.txt
+
+### Megapixel ###
+
+# number of classes
+nc: 3
+
+# class names 
+names:
+  0: pedestrian
+  1: two-wheelers
+  2: car

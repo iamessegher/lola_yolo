@@ -1,0 +1,9 @@
+### DSEC MOD RGB ###
+
+train: /PATH/TO/DATASET/DSEC_MOD_RGB/train.txt  # 118287 images
+val:  /PATH/TO/DATASET/DSEC_MOD_RGB/val.txt  # 5000 images
+
+# ### DSEC MOD ###
+
+nc: 1
+names: [ 'object' ]

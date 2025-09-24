@@ -1,0 +1,12 @@
+# ### eTRAM DAY ###
+train: /PATH/TO/DATASET/eTRAM/train.txt  # 118287 images
+val:  /PATH/TO/DATASET/eTRAM/val.txt  # 5000 images
+
+
+#### Etram ####
+nc: 3
+# Classes
+names:
+  0: pedestrian
+  1: vehicle
+  2: micromobility
