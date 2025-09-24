@@ -1,13 +1,70 @@
-# lola_yolo
+# 🛩️ Lola YOLO - Low-Latency Object Detection for Search-and-Rescue Drones
 
-This project contains modifications and quantization for YOLO-based object detection.
+---
 
-## Features
-- YOLOv3/YOLOv5 support
-- Quantization-aware training
-- Private repo for internal research
+## 📄 [SSRR'25] Towards Low-Latency Object Detection on Board Reactive Search-and-Rescue Drones
 
-## How to Run
+### 🔍 Abstract
+_(To be added soon)_
+
+### 📚 Paper
+👉 [Read the Paper](https://your-paper-url.com)
+
+---
+
+## ⚙️ Installation Instructions
+
+### 💻 Virtual Environment (Python 3.10 recommended)
 
 ```bash
-python quant_detect.py
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+---
+
+## 🏋️ Training
+
+Make sure to replace:
+- `<DATASET>` with your dataset YAML name
+- `<MODE>` with either `4bits`, `8bits`, or `float`
+
+```bash
+python train.py --data data/<DATASET>.yaml \
+                --cfg models/lola_yolo_<MODE>.yaml \
+                --weights '' \
+                --batch-size 16 \
+                --hyp data/hyps/hyp.scratch.p5.yaml \
+                --cos-lr \
+                --epochs 50 \
+                --name train_test
+```
+
+---
+
+## ✅ Validation & 🔍 Detection
+
+### 🔎 Run detection on custom data
+
+```bash
+python quant_detect.py \
+    --weights runs/train/<NAME_OF_TRAINING>/weights/best.pt \
+    --cfg models/<MODEL>.yaml \
+    --source <SOURCE_PATH>
+```
+
+### ✅ Run validation
+
+```bash
+python quant_val.py \
+    --weights runs/train/<NAME_OF_TRAINING>/weights/best.pt \
+    --data data/<DATASET>.yaml \
+    --img 640
+```
+
+---
+
+## 👨‍💻 Author
+
+- [iamessegher](https://github.com/iamessegher)
