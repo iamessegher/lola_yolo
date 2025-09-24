@@ -19,7 +19,7 @@ _(To be added soon)_
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r lola_requirements.txt
 ```
 
 ---
@@ -65,6 +65,18 @@ python quant_val.py \
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
-- [iamessegher](https://github.com/iamessegher)
+- [Ismail AMESSEGHER](https://github.com/iamessegher)
+- [Arthur Gaudard]
+- [Kojo Nyamekye Anyinam-Boateng]
+- [Hugo Le Blevec](https://github.com/hleblevec)
+- [Lionel Génevé]
+- [Florian Pouthier]
+- [Mathieu Léonardon]
+- [Hajer Fradi]
+- [Lucia Bergantin]
+- [Panagiotis Papadakis]
+- [Isabelle Fantoni]
+- [Jean-Philippe Diguet]
+- [Matthieu Arzel]
