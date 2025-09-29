@@ -75,7 +75,7 @@ ptyprocess==0.7.0
 pure-eval==0.2.2
 py-cpuinfo==9.0.0
 pyasn1==0.5.1
-pyasn1-modules==0.3.0
+pyasn1-modules==0.4.2
 pycocotools==2.0.8
 pydantic==2.7.1
 pydantic_core==2.18.2
