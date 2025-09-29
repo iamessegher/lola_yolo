@@ -110,7 +110,7 @@ torchinfo==1.8.0
 torchvision==0.14.0
 tqdm==4.66.1
 traitlets==5.14.1
-typing_extensions==4.12.2
+typing_extensions==4.15.0
 tzdata==2023.3
 ultralytics==8.3.202
 ultralytics-thop==2.0.0
