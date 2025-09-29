@@ -107,7 +107,7 @@ tomli==2.0.1
 toposort==1.10
 torch==1.13.0
 torchinfo==1.8.0
-torchvision==0.14.0
+torchvision==0.23.0
 tqdm==4.66.1
 traitlets==5.14.1
 typing_extensions==4.12.2
