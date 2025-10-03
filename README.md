@@ -1,4 +1,4 @@
-# 🛩️ Lola YOLO - Low-Latency Object Detection for Search-and-Rescue Drones
+# <img width="154" height="78" alt="leasard_logo_LowRes" src="https://github.com/user-attachments/assets/167b1981-1a0d-48fb-86ae-f634b9d182aa" /> Lola YOLO - Low-Latency Object Detection for Search-and-Rescue Drones
 
 ---
 
