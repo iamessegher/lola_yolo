@@ -10,6 +10,8 @@ Drones play a crucial role in search and rescue missions by providing real-time 
 ### 📚 Paper
 👉 [Read the Paper](https://your-paper-url.com)
 
+[![Watch the video](https://img.youtube.com/vi/OiB0UMzM5M4/0.jpg)](https://www.youtube.com/watch?v=OiB0UMzM5M4)
+
 ---
 ## Acknowledgement
 
