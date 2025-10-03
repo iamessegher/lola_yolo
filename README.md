@@ -5,12 +5,17 @@
 ## 📄 [SSRR'25] Towards Low-Latency Object Detection on Board Reactive Search-and-Rescue Drones
 
 ### 🔍 Abstract
-_(To be added soon)_
+Drones play a crucial role in search and rescue missions by providing real-time information on areas of interest that are difficult to access or endangering to human rescuers. However, analyzing raw video feeds by human operators to detect objects of interest, such as vehicles or victims, becomes increasingly demanding as the mission duration increases. This underscores the need for embedded computer vision to reduce the operator's cognitive load and enhance mission responsiveness. Towards this goal, we propose a low-latency object detection model based on YOLO, fitted to SAR missions, and able to process data coming from RGB and event cameras. We also propose a low-latency implementation on FPGA on board drones, achieving accurate detection in less than 20ms. Through a series of tests performed indoors using a prototype drone, we highlight the features of the model and processing core that favor drone reactivity and operational autonomy.
 
 ### 📚 Paper
 👉 [Read the Paper](https://your-paper-url.com)
 
 ---
+## Acknowledgement
+
+This work was supported by Labex CominLabs excellence
+laboratory managed by the French National Research Agency in the
+“Investing for the Future” program under reference ANR-10-LABX-0007-01, project LEASARD, and by the French National Research Agency project VORTEX 2023-28, under reference ANR-23-IAS2-0005.
 
 ## ⚙️ Installation Instructions
 
