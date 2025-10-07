@@ -89,13 +89,15 @@ class Detect(nn.Module):
         self.wh_mul_2 = [torch.ones((1,self.na*self.no,1,1)) for _ in range(self.nl)] # channelwise
 
     def forward(self, x):
+        d = x[0].device
         z = []  # inference output
         for i in range(self.nl):
             x[i] = self.m[i](x[i])
             bs, ch, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85), NCHW
-            #x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
 
-            if not self.training:  # inference
+            if self.training:
+                x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
+            else:  # inference
                 if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
                     self.grid[i], self.anchor_grid[i], self.xy_add[i], self.xy_mul[i], self.wh_mul_2[i] = self._make_grid(nx, ny, i)
                     # Modify xy_add to fit after the Concat
@@ -111,31 +113,24 @@ class Detect(nn.Module):
                     #xy, wh, conf = x[i].sigmoid().split((2, 2, self.nc + 1), 4)
                     #xy, wh, conf = torch.nn.functional.hardtanh(x[i], min_val=0.0, max_val=1.0).split((2, 2, self.nc + 1), 4)
                     x[i] = self.quant_act(x[i])
-                    if True:
-                        # XYWH
-                        x[i] = x[i] * self.xywh_mul
-                        # XY
-                        #x[i] = x[i] + self.xy_add[i]
-                        x[i] = x[i] * self.xy_mul[i]
-                        ## WH
-                        mask = x[i] * self.wh_mul + self.wh_add
-                        mask = self.quant_id(mask)
-                        x[i] = x[i] * mask
-                        x[i] = x[i] * self.wh_mul_2[i]
+                    # XYWH
+                    self.xywh_mul = self.xywh_mul.to(d)
+                    x[i] = x[i] * self.xywh_mul
+                    # XY
+                    #x[i] = x[i] + self.xy_add[i]
+                    x[i] = x[i] * self.xy_mul[i]
+                    ## WH
+                    self.wh_mul = self.wh_mul.to(d)
+                    self.wh_add = self.wh_add.to(d)
+                    mask = x[i] * self.wh_mul + self.wh_add
+                    mask = self.quant_id(mask)
+                    x[i] = x[i] * mask
+                    x[i] = x[i] * self.wh_mul_2[i]
 
-                        x[i] = self.quant_id(x[i])
+                    x[i] = self.quant_id(x[i])
 
-                        x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous().view(bs, -1, self.no)
-                        z.append(x[i])
-
-                    else:
-                        xy, wh, conf = x[i].split((2, 2, self.nc + 1), 4)
-                        xy = (xy * 2 + self.grid[i]) * self.stride[i]  # xy
-                        wh = (wh * 2) ** 2 * self.anchor_grid[i]  # wh
-                        y = torch.cat((xy, wh, conf), 4)
-                        # print(f'Shape y {i} : {y.shape}')
-                        # breakpoint()
-                        z.append(y.view(bs, self.na * nx * ny, self.no))
+                    x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous().view(bs, -1, self.no)
+                    z.append(x[i])
 
         if not self.training:
             result = torch.cat(z, 1)
@@ -158,15 +153,15 @@ class Detect(nn.Module):
         xy_ind = [j for j in range(self.na*self.no) if j % self.no in [0,1]]
         wh_ind = [j for j in range(self.na*self.no) if j % self.no in [2,3]]
 
-        xy_add = torch.zeros((1,self.no*self.na,ny,nx))
+        xy_add = torch.zeros((1,self.no*self.na,ny,nx), device=d)
         for j in xy_ind:
             xy_add[:,j,:,:] = grid[:,j//self.no,:,:,j%self.no]
 
-        xy_mul = torch.ones((1,self.na*self.no,1,1))
+        xy_mul = torch.ones((1,self.na*self.no,1,1), device=d)
         for j in xy_ind:
             xy_mul[:,j,:,:] = self.stride[i]
 
-        wh_mul = torch.ones((1,self.na*self.no,1,1))
+        wh_mul = torch.ones((1,self.na*self.no,1,1), device=d)
         for j in wh_ind:
             wh_mul[:,j,:,:] = anchor_grid[:,j//self.no,:,:,(j%self.no)-2]
 
