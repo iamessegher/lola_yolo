@@ -41,7 +41,7 @@ try:
 except ImportError:
     thop = None
 
-from .quant_common import CommonIntWeightPerChannelQuant, CommonIntWeightPerTensorQuant
+from .quant_common import CommonIntWeightPerChannelQuant, CommonIntWeightPerTensorQuant, CommonIntActQuant, CommonUintActQuant
 
 class Detect(nn.Module):
     # YOLOv3 Detect head for detection models
@@ -61,13 +61,16 @@ class Detect(nn.Module):
         # self.m = nn.ModuleList(nn.Conv2d(x, self.no * self.na, 1) for x in ch)  # output conv
         self.m = nn.ModuleList(QuantConv2d(x, self.no * self.na, 1,weight_quant=CommonIntWeightPerChannelQuant,weight_bit_width=4,return_quant_tensor=False)for x in ch)   # output conv
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
-        self.quant_act = QuantReLU(
-            act_quant=CommonUintActQuant,
+        self.quant_act = QuantHardTanh(
+            act_quant=CommonIntActQuant,
             bit_width=4,
             scaling_per_channel=False,
             return_quant_tensor=False,
         )
-        self.quant_id = QuantIdentity(bit_width=4)
+        self.quant_id = QuantIdentity(
+            act_quant=CommonIntActQuant,
+            bit_width=4
+        )
         
         # Postprocessing constants
         xywh_ind = [j for j in range(self.na*self.no) if j % self.no in [0,1,2,3]]
@@ -141,7 +144,7 @@ class Detect(nn.Module):
             xy_add_cat = torch.cat(self.xy_add, 1)
             result = result + xy_add_cat
 
-        return x if self.training else (result,) if self.export else (result, x)
+        return x if self.training else result if self.export else (result, x)
 
     def _make_grid(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, "1.10.0")):
         d = self.anchors[i].device

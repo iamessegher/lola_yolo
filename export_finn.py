@@ -57,7 +57,7 @@ def main():
 
     ## QONNX export ##
 
-    dummy = torch.randn(1, 3, 640, 640)
+    dummy = torch.randn(1, 3, 480, 640)
     export_qonnx(model, dummy, export_path=args.output, export_params=True)
 
 
