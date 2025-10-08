@@ -61,7 +61,7 @@ class Detect(nn.Module):
         # self.m = nn.ModuleList(nn.Conv2d(x, self.no * self.na, 1) for x in ch)  # output conv
         self.m = nn.ModuleList(QuantConv2d(x, self.no * self.na, 1,weight_quant=CommonIntWeightPerChannelQuant,weight_bit_width=4,return_quant_tensor=False)for x in ch)   # output conv
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
-        self.quant_act = QuantHardTanh(
+        self.quant_act = QuantSigmoid(
             act_quant=CommonIntActQuant,
             bit_width=8,
             scaling_per_channel=False,
