@@ -63,13 +63,13 @@ class Detect(nn.Module):
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.quant_act = QuantHardTanh(
             act_quant=CommonIntActQuant,
-            bit_width=4,
+            bit_width=8,
             scaling_per_channel=False,
             return_quant_tensor=False,
         )
         self.quant_id = QuantIdentity(
             act_quant=CommonIntActQuant,
-            bit_width=4
+            bit_width=8
         )
         
         # Postprocessing constants
@@ -101,7 +101,7 @@ class Detect(nn.Module):
                 if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
                     self.grid[i], self.anchor_grid[i], self.xy_add[i], self.xy_mul[i], self.wh_mul_2[i] = self._make_grid(nx, ny, i)
                     # Modify xy_add to fit after the Concat
-                    self.xy_add[i] = self.xy_add[i].view(bs, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous().view(bs, -1, self.no)
+                    self.xy_add[i] = self.xy_add[i].view(1, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous().view(1, -1, self.no) #.expand(bs, self.na*ny*nx, self.no)
 
                 if isinstance(self, Segment):  # (boxes + masks)
                     xy, wh, conf, mask = x[i].split((2, 2, self.nc + 1, self.no - self.nc - 5), 4)
@@ -129,8 +129,8 @@ class Detect(nn.Module):
 
                     x[i] = self.quant_id(x[i])
 
-                    x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous().view(bs, -1, self.no)
-                    z.append(x[i])
+                    x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0,1,3,4,2).contiguous()
+                    z.append(x[i].view(bs, -1, self.no))
 
         if not self.training:
             result = torch.cat(z, 1)

@@ -85,7 +85,7 @@ def attempt_load(cfg,weights,hyp,f, device=None, inplace=True, fuse=True):
     # opt = ckpt["opt"]
 
     # Create your DetectionModel instance
-    detection_model = Model(cfg=cfg, ch=3, nc=3, anchors=hyp.get('anchors'))
+    detection_model = Model(cfg=cfg, ch=3, anchors=hyp.get('anchors'))
 
     # Load the state_dict into your DetectionModel instance
     detection_model.load_state_dict(model_state_dict)
@@ -132,7 +132,7 @@ def inference_load(cfg,weights,device, inplace=True, fuse=True):
     # Extract necessary components from your new checkpoint
     model_state_dict = ckpt["model_state_dict"]
     # Create your DetectionModel instance
-    detection_model = Model(cfg=cfg, ch=3, nc=3)
+    detection_model = Model(cfg=cfg, ch=3)
 
     # Load the state_dict into your DetectionModel instance
     detection_model.load_state_dict(model_state_dict)
