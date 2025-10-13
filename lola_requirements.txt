@@ -59,7 +59,7 @@ onnx==1.15.0
 onnxoptimizer==0.3.13
 onnxruntime==1.17.1
 onnxsim==0.4.36
-onnxslim==0.1.68
+onnxslim==0.1.71
 opencv-python==4.10.0.84
 opencv-python-headless==4.9.0.80
 packaging==23.2
