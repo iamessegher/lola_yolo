@@ -35,7 +35,7 @@ humanfriendly==10.0
 idna==3.4
 imageio==2.34.1
 ipython==8.19.0
-jedi==0.19.1
+jedi==0.19.2
 joblib==1.4.0
 kiwisolver==1.4.5
 lazy_loader==0.4
